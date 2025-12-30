@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>볼륨 조정 안내</title>
+</head>
+<body>
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:90vh;">
+        <h2 style="text-align:center;">헤드셋을 마이크 위에 올려 놓으세요<br>그리고 준비 되었으면 시작 버튼을 클릭하세요</h2>
+        <form method="post" action="{{ url_for('main_routes.run_calibration') }}">
+            <button type="submit" style="font-size:1.5em;padding:20px 60px;margin-top:30px;">시작</button>
+        </form>
+    </div>
+</body>
+</html>

@@ -1,0 +1,268 @@
+
+
+ <!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>PTA Test</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; }
+        .test-container {
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+            justify-content: flex-start; align-items: center;
+            padding-top: 50px;
+        }
+        .title {
+            font-size: 3rem; font-weight: bold;
+            color: #0d6efd; margin-bottom: 2rem; text-align: center;
+        }
+        .countdown {
+            font-size: 8rem; font-weight: bold; color: #198754;
+            height: 200px; display: flex; align-items: center;
+            justify-content: center; margin: 2rem 0;
+        }
+        .test-info {
+            font-size: 1.5rem; margin: 2rem 0;
+            text-align: center; color: #495057; display: none;
+        }
+        .response-buttons { display: none; gap: 1rem; }
+        .response-button {
+            min-width: 120px; font-size: 1.2rem; padding: 0.75rem 2rem;
+        }
+        .user-info {
+            position: absolute; top: 10px; right: 10px;
+            font-size: 0.9rem; color: #6c757d;
+        }
+    </style>
+
+    <script>
+        let audioContext = null;
+        let gainNode = null;
+        let responseTimer = null;
+        let responseOpen = false;
+        let submitted = false;
+
+        // dB -> 선형 gain (기준 0.1 스케일 적용)
+        function dbToGain(db) {
+            return Math.pow(10, db / 20) * 0.1;
+        }
+
+        // 보정값 조회 (주파수별 맵 > 평균 > 단일 > 1)
+        function getCalibratedGain(frequency = null) {
+            const mapStr = localStorage.getItem('pta_calibrated_gain_map');
+            if (mapStr) {
+                try {
+                    const obj = JSON.parse(mapStr);
+                    if (frequency && obj.gains && obj.gains[frequency] != null) {
+                        return Number(obj.gains[frequency]);
+                    }
+                    if (obj.gains) {
+                        const list = Object.values(obj.gains)
+                            .map(Number)
+                            .filter(v => Number.isFinite(v));
+                        if (list.length) {
+                            return list.reduce((s, v) => s + v, 0) / list.length;
+                        }
+                    }
+                } catch (e) {
+                    console.warn('Failed to parse pta_calibrated_gain_map', e);
+                }
+            }
+            const scalar = localStorage.getItem('pta_calibrated_gain');
+            if (scalar !== null && !isNaN(Number(scalar))) {
+                return Number(scalar);
+            }
+            return 1;
+        }
+
+        function playTone(frequency, db, durationMs) {
+            if (!audioContext) {
+                console.error('AudioContext not initialized');
+                return;
+            }
+            const oscillator = audioContext.createOscillator();
+            gainNode = audioContext.createGain();
+
+            oscillator.type = 'sine';
+            oscillator.frequency.value = frequency;
+
+            const calibratedFactor = getCalibratedGain(frequency);
+            const gainValue = dbToGain(db) * calibratedFactor;
+
+            console.log(`Play tone: freq=${frequency}Hz, nominal dB=${db}, calibratedFactor=${calibratedFactor}, finalGain=${gainValue}`);
+
+            gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+            gainNode.gain.linearRampToValueAtTime(gainValue, audioContext.currentTime + 0.01);
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.start();
+            // 유지 후 감쇄
+            const endTime = audioContext.currentTime + (durationMs / 1000);
+            gainNode.gain.linearRampToValueAtTime(gainValue, endTime - 0.05);
+            gainNode.gain.linearRampToValueAtTime(0, endTime);
+
+            setTimeout(() => {
+                try {
+                    oscillator.stop();
+                    oscillator.disconnect();
+                    gainNode.disconnect();
+                } catch (e) {
+                    console.warn('Cleanup error:', e);
+                }
+            }, durationMs);
+        }
+
+        // 응답 창 오픈 후 3초 대기 + 스페이스바 감지
+        function openResponseWindow() {
+            submitted = false;
+            responseOpen = true;
+
+            // 3초 후 자동 No
+            responseTimer = setTimeout(() => {
+                if (!submitted) submitResponse('n');
+            }, 3000);
+
+            // 스페이스바 → Yes
+            const keyHandler = (e) => {
+                if (!responseOpen) return;
+                if (e.code === 'Space' || e.key === ' ') {
+                    e.preventDefault();
+                    if (!submitted) submitResponse('y');
+                }
+            };
+            window.addEventListener('keydown', keyHandler, { once: true });
+
+            // 버튼 노출
+            document.getElementById('responseButtons').style.display = 'flex';
+            document.getElementById('testInfo').style.display = 'block';
+        }
+
+        function startCountdown(freq, db) {
+            document.getElementById('responseButtons').style.display = 'none';
+            document.getElementById('testInfo').style.display = 'none';
+            let countdown = 1;
+            const elem = document.getElementById('countdown');
+
+            const interval = setInterval(() => {
+                if (countdown > 0) {
+                    elem.innerText = countdown;
+                    countdown--;
+                } else {
+                    clearInterval(interval);
+                    elem.innerText = "";
+                    playTone(freq, db, 1000);
+                    setTimeout(() => {
+                        openResponseWindow(); // 버튼 노출 + 타이머 + 스페이스 감지
+                    }, 1000);
+                }
+            }, 1000);
+        }
+
+        function submitResponse(response) {
+            if (submitted) return;
+            submitted = true;
+            responseOpen = false;
+            if (responseTimer) {
+                clearTimeout(responseTimer);
+                responseTimer = null;
+            }
+            document.getElementById('responseInput').value = response;
+            document.getElementById('responseForm').submit();
+        }
+
+        async function initAudio() {
+            if (!('AudioContext' in window || 'webkitAudioContext' in window)) {
+                alert('이 브라우저는 Web Audio API를 지원하지 않습니다.');
+                return false;
+            }
+            try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioContext.state === 'suspended') {
+                    console.log('AudioContext suspended: 사용자 제스처 필요');
+                    const resumeHandler = () => {
+                        audioContext.resume()
+                            .then(() => console.log('AudioContext resumed'))
+                            .catch(err => console.error('Resume failed', err));
+                        window.removeEventListener('click', resumeHandler);
+                    };
+                    window.addEventListener('click', resumeHandler);
+                }
+                return true;
+            } catch (e) {
+                console.error('AudioContext creation failed', e);
+                alert('오디오 초기화 오류: ' + (e.message || e));
+                return false;
+            }
+        }
+
+        // 전역 에러 로깅 (실제 오류 원인 파악용)
+        window.onerror = function(msg, src, line, col, err) {
+            console.error('[GLOBAL ERROR]', msg, src, line + ':' + col, err);
+        };
+        window.addEventListener('unhandledrejection', e => {
+            console.error('[UNHANDLED PROMISE]', e.reason);
+        });
+
+        window.onload = async function() {
+            try {
+                const hasMap = !!localStorage.getItem('pta_calibrated_gain_map');
+                const hasScalar = localStorage.getItem('pta_calibrated_gain') !== null;
+                if (!hasMap && !hasScalar) {
+                    alert('캘리브레이션이 완료되지 않았습니다. 정확도를 위해 먼저 캘리브레이션을 실행하세요.');
+                }
+
+                const ok = await initAudio();
+                if (!ok) return;
+
+                document.getElementById('testInfo').style.display = 'none';
+                setTimeout(() => {
+                    startCountdown({{ freq }}, {{ db }});
+                }, 500);
+            } catch (e) {
+                console.error('PTA init error', e);
+                alert('PTA 초기화 오류: ' + (e.message || e));
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="user-info">
+        Current Date and Time (UTC): {{ current_date }}<br>
+        Current User's Login: {{ current_user }}
+    </div>
+
+    <div class="test-container">
+        <h1 class="title">PTA TEST</h1>
+
+        <div class="countdown" id="countdown"></div>
+
+        <form id="responseForm"
+              method="post"
+              action="{{ url_for('pta_routes.pta_test',
+                                 index=index,
+                                 db=db,
+                                 response_count=response_count,
+                                 response_first=response_first,
+                                 db_temp=db_temp,
+                                 fre_result=fre_result) }}">
+            <div class="test-info" id="testInfo">
+                <p>Frequency: {{ freq }} Hz, dB: {{ db }}</p>
+                <p>Did you hear the sound? (스페이스바 = Yes, 3초 무응답 = No)</p>
+            </div>
+
+            <input type="hidden" id="responseInput" name="response" value="">
+
+            <div class="response-buttons" id="responseButtons">
+                <button type="button" class="btn btn-success response-button" onclick="submitResponse('y')">Yes (Space)</button>
+                <button type="button" class="btn btn-danger response-button" onclick="submitResponse('n')">No (3s Timeout)</button>
+            </div>
+        </form>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Noise Measurement</title>
+    <style>
+        #graph-container {
+            width: 85%;
+            height: 500px; /* 그래프 높이 증가 */
+            overflow: hidden;
+            position: relative;
+            margin-top: 20px;
+        }
+        #graphCanvas {
+            width: 100%;
+            height: 100%;
+            
+            background-color: #f9f9f9; /* 배경색을 밝게 설정 */
+        }
+        #message {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            color: red;
+        }
+        #next-button {
+            display: none;
+            margin-top: 20px;
+            font-size: 20px;
+            padding: 10px 20px;
+        }
+        #retry-button {
+            display: none;
+            margin-top: 20px;
+            font-size: 20px;
+            padding: 10px 20px;
+        }
+        .centered {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+    </style>
+    <script>
+        function measureNoise() {
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                navigator.mediaDevices.getUserMedia({ audio: true })
+                    .then(stream => {
+                        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                        const analyser = audioContext.createAnalyser();
+                        const microphone = audioContext.createMediaStreamSource(stream);
+                        analyser.fftSize = 256;
+                        microphone.connect(analyser);
+                        const dataArray = new Uint8Array(analyser.frequencyBinCount);
+        
+                        const maxTime = 1 * 1000; // 10 seconds
+                        const startTime = Date.now();
+                        const canvas = document.getElementById('graphCanvas');
+                        const ctx = canvas.getContext('2d');
+                        let lastTimestamp = startTime;
+        
+                        // 캔버스 크기 설정
+                        canvas.width = canvas.offsetWidth;
+                        canvas.height = canvas.offsetHeight;
+        
+                        function getNoiseLevel() {
+                            analyser.getByteFrequencyData(dataArray);
+                            const sum = dataArray.reduce((a, b) => a + b, 0);
+                            const noiseLevel = (sum / dataArray.length) / 256 * 100; // Normalize to 0-100
+                            return noiseLevel;
+                        }
+        
+                        let points = [];  // 그래프의 데이터 점을 저장할 배열
+                        let noiseLevels = [];  // 소음 수준 저장할 배열
+        
+                        // 그래프의 박스와 축을 그리는 함수
+                        function drawAxis() {
+                            // X, Y 축 그리기
+                            ctx.beginPath();
+                            ctx.moveTo(50, 20); // 시작점 (왼쪽 상단)
+                            ctx.lineTo(50, canvas.height - 30); // Y축 (왼쪽)
+                            ctx.lineTo(canvas.width - 20, canvas.height - 30); // X축 (아래쪽)
+                            ctx.strokeStyle = "#000";
+                            ctx.lineWidth = 2;
+                            ctx.stroke();
+        
+                            // 축 레이블 추가
+                            ctx.font = '10px Arial';  // 폰트 크기 키움
+                            ctx.fillStyle = '#000';
+                            ctx.fillText('시간 (초)', canvas.width - 70, canvas.height - 5);
+                            ctx.fillText('소음 수준 (dB)', 10, 20);
+        
+                            // Y축 주석 추가 (간격마다 레이블 추가)
+                            for (let i = 0; i <= 100; i += 20) {
+                                const yPos = canvas.height - (i / 100) * (canvas.height - 40) - 30;
+                                ctx.fillText(i, 15, yPos); // Y축 레이블 더 가깝게 배치
+                            }
+        
+                            // X축 주석 추가 (간격마다 레이블 추가)
+                            for (let i = 0; i <= 10; i++) {
+                                const xPos = (i / 10) * (canvas.width - 60) + 50;
+                                ctx.fillText(i, xPos - 5, canvas.height - 10); // X축 레이블 간격 조정
+                            }
+                        }
+        
+                        function updateNoiseLevel() {
+                            const noiseLevel = getNoiseLevel();
+                            const elapsed = Date.now() - startTime;
+                            const x = (elapsed / maxTime) * (canvas.width - 60) + 50; // X축 위치
+                            const y = canvas.height - (noiseLevel / 100) * (canvas.height - 40) - 30; // Y축 위치
+        
+                            // 그래프를 그릴 때마다 이전 점들을 이어서 그리기
+                            points.push({ x, y });
+                            noiseLevels.push(noiseLevel);  // 소음 수준 추가
+        
+                            // 선을 그리기 전에 기존의 점을 지우지 않음
+                            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+                            // 박스와 축 그리기
+                            drawAxis();
+        
+                            // 그래프 그리기
+                            ctx.beginPath();
+                            ctx.moveTo(points[0].x, points[0].y); // 첫 번째 점에서 시작
+                            points.forEach(point => {
+                                ctx.lineTo(point.x, point.y); // 이후 점들을 이어서 그리기
+                            });
+                            ctx.strokeStyle = "red";
+                            ctx.lineWidth = 3;  // 선 두께 증가
+                            ctx.lineJoin = 'round';  // 선 끝 부분을 둥글게 처리
+                            ctx.stroke();
+        
+                            document.getElementById('noise-level').innerText = noiseLevel.toFixed(2);
+        
+                            if (elapsed < maxTime) {
+                                requestAnimationFrame(updateNoiseLevel);
+                            } else {
+                                const averageNoise = noiseLevels.reduce((sum, value) => sum + value, 0) / noiseLevels.length;  // 평균 소음 계산
+        
+                                if (averageNoise > 40) {
+                                    document.getElementById('message').innerText = '주변을 조용히 해주세요';
+                                    document.getElementById('retry-button').style.display = 'block';
+                                } else {
+                                    document.getElementById('message').innerText = '검사가 가능합니다';
+                                    document.getElementById('next-button').style.display = 'block';
+                                }
+                            }
+                        }
+        
+                        drawAxis(); // 페이지 로딩 시 초기 축 그리기
+                        updateNoiseLevel();
+                    })
+                    .catch(error => {
+                        console.error('마이크 접근 오류:', error);
+                        document.getElementById('message').innerText = '마이크 권한을 허용해주세요.';
+                    });
+            } else {
+                console.error("getUserMedia API를 지원하지 않는 브라우저입니다.");
+                document.getElementById('message').innerText = '이 브라우저에서는 소음 측정이 지원되지 않습니다.';
+            }
+        }
+
+        function retryMeasurement() {
+            document.getElementById('retry-button').style.display = 'none';
+            document.getElementById('next-button').style.display = 'none';
+            document.getElementById('message').innerText = '소음 측정 중...';
+            measureNoise();
+        }
+    </script>
+</head>
+<body onload="measureNoise()">
+    <div class="centered">
+        <h1>소음 측정</h1>
+        <p>현재 소음 수준: <span id="noise-level">0.00</span> dB</p>
+        <div id="graph-container">
+            <canvas id="graphCanvas"></canvas>
+        </div>
+        <p id="message">소음 측정 중...</p>
+        <button id="next-button" onclick="location.href='/index'">다음으로</button>
+        <button id="retry-button" onclick="retryMeasurement()">다시 측정해주세요</button>
+    </div>
+</body>
+</html>

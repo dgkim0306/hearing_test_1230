@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PTA Test Results</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background-color: #f8f9fa;
+            padding: 2rem;
+        }
+        
+        .result-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .title {
+            text-align: center;
+            color: #0d6efd;
+            margin-bottom: 2rem;
+        }
+
+        .chart-container {
+            position: relative;
+            margin: auto;
+            height: 60vh;
+            width: 100%;
+            background-color: white;
+            margin-bottom: 2rem;
+        }
+
+        .results-table {
+            margin-top: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .user-info {
+            text-align: right;
+            margin-bottom: 1rem;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .next-test-button {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .srt-button {
+            padding: 1rem 3rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .srt-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="result-container">
+        <div class="user-info">
+            <div>Date: {{ current_date }}</div>
+            <div>User: {{ current_user }}</div>
+        </div>
+
+        <h1 class="title">PTA Test Results</h1>
+
+        <div class="chart-container">
+            <canvas id="ptaChart"></canvas>
+        </div>
+
+        <div class="results-table">
+            <h3>Final Threshold Values</h3>
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Frequency (Hz)</th>
+                        <th>Final Threshold (dB HL)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for freq in frequencies %}
+                    <tr>
+                        <td>{{ freq }}</td>
+                        <td>{{ final_thresholds.get(freq, 'N/A') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="next-test-button">
+            <a href="{{ url_for('srt_sdt_routes.srt_test') }}" class="btn btn-primary srt-button">Continue to SRT Test</a>
+            <a href="{{ url_for('main_routes.index') }}" class="btn btn-primary test-button">Return to Main</a>
+           
+        </div>
+    </div>
+
+    <script>
+        const frequencies = {{ frequencies | tojson }};
+        const finalThresholds = {{ final_thresholds | tojson }};
+
+        const ctx = document.getElementById('ptaChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: frequencies,
+                datasets: [{
+                    label: 'Hearing Threshold',
+                    data: frequencies.map(freq => finalThresholds[freq]),
+                    borderColor: 'rgba(0, 0, 255, 0.5)',
+                    borderDash: [5, 5],
+                    borderWidth: 2,
+                    tension: 0.1,
+                    fill: false,
+                    pointBackgroundColor: 'red',
+                    pointBorderColor: 'red',
+                    pointRadius: 6,
+                    pointStyle: 'circle',
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        reverse: false,  // 역방향을 제거
+                        title: {
+                            display: true,
+                            text: 'Hearing Level (dB HL)',
+                            font: {
+                                size: 14,
+                                weight: 'bold'
+                            }
+                        },
+                        min: 0,    // 최소값 0
+                        max: 120,  // 최대값 120
+                        ticks: {
+                            stepSize: 10  // 각 tick의 간격을 10으로 설정
+                        },
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.1)'  // 그리드 색상 설정
+                        }
+                    },
+                    x: {
+                        type: 'logarithmic',  // 주파수는 로그 스케일
+                        title: {
+                            display: true,
+                            text: 'Frequency (Hz)',
+                            font: {
+                                size: 14,
+                                weight: 'bold'
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.1)'
+                        }
+                    }
+                },
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Pure Tone Audiogram',
+                        font: {
+                            size: 18,
+                            weight: 'bold'
+                        },
+                        padding: 20
+                    },
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            boxWidth: 40,
+                            font: {
+                                size: 12
+                            }
+                        }
+                    }
+                },
+                elements: {
+                    line: {
+                        tension: 0.2
+                    }
+                }
+            }
+        });
+    </script>
+
+    <!-- Bootstrap Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Font Awesome for icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+</body>
+</html>

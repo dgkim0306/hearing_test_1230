@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>자동 볼륨 조정 청각 검사</title>
+</head>
+<body>
+    <h2 style="text-align:center;">자동 볼륨 조정을 시작하겠습니다.</h2>
+    <div style="width:100%;display:flex;justify-content:center;align-items:center;">
+        <form method="get" action="{{ url_for('main_routes.calibrate') }}">
+            <button type="submit" style="font-size:1.2em;padding:20px 40px;">다음</button>
+        </form>
+    </div>
+</body>
+</html>

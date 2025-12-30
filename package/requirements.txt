@@ -1,0 +1,6 @@
+# python 3.11.9 까지 호환 확인
+numpy
+simpleaudio
+pydub
+pycaw
+comtypes

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SDT Test</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background:#f8f9fa; padding:20px; }
+    .container-card { max-width:900px; margin:0 auto; background:#fff; padding:24px; border-radius:8px; box-shadow:0 2px 12px rgba(0,0,0,.06); text-align:center; }
+    .title { font-size:2.4rem; color:#0d6efd; font-weight:700; margin-bottom:12px; }
+    .meta { color:#6c757d; margin-bottom:18px; }
+    .countdown { font-size:2rem; margin:18px 0; }
+    .play-controls { margin:14px 0; }
+    .option-buttons { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:18px; }
+    .btn-option { min-width:120px; font-size:1.15rem; padding:.6rem 1.2rem; }
+    .status { margin-left:12px; color:#666; }
+    .hidden { display:none; }
+  </style>
+</head>
+<body>
+  <div class="container-card">
+    <div class="title">SDT Test</div>
+    <div class="meta">
+      출력 dB: <strong>{{ sdt_db }}</strong> &nbsp;|&nbsp;
+      테스트 횟수: <strong>{{ iteration }}/10</strong>
+    </div>
+
+    <div id="countdown" class="countdown"></div>
+
+    <div class="play-controls">
+      <button id="manualPlayBtn" class="btn btn-primary">Play (재생)</button>
+      <button id="manualStopBtn" class="btn btn-secondary">Stop</button>
+      <span id="playStatus" class="status"></span>
+    </div>
+
+    <div id="optionsWrap" class="option-buttons hidden">
+      {% for opt in options %}
+        <form method="post" action="{{ url_for('srt_sdt_routes.sdt_test', final_threshold=final_threshold, iteration=iteration, syllable_type=syllable_type, reset=reset) }}">
+          <input type="hidden" name="selected_option" value="{{ opt }}">
+          <button type="submit" class="btn btn-outline-primary btn-option">{{ opt }}</button>
+        </form>
+      {% endfor %}
+    </div>
+
+    {% if result %}
+      <div style="margin-top:16px;color:#d63384">{{ result }}</div>
+    {% endif %}
+  </div>
+
+  <form id="hiddenResponseForm" method="post" action="{{ url_for('srt_sdt_routes.sdt_test', final_threshold=final_threshold, iteration=iteration, syllable_type=syllable_type, reset=reset) }}">
+    <input type="hidden" name="selected_option" id="hiddenSelectedOption" value="">
+  </form>
+
+  <script>
+    // Safe JS values from server
+    const SELECTED_FILE = {{ selected_file|tojson }};
+    const SDT_DB = {{ sdt_db }};
+    const ITERATION = {{ iteration }};
+    // Active audio element
+    let currentAudio = null;
+
+    // Audio analysis variables (kept if you need mic processing)
+    let audioContext = null;
+    let analyser = null;
+    let micSource = null;
+    let micStream = null;
+    let micProcessingActive = false;
+
+    function ensureAudioContext() {
+      if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      return audioContext;
+    }
+
+    async function startMicProcessing() {
+      try {
+        const ctx = ensureAudioContext();
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        micSource = ctx.createMediaStreamSource(micStream);
+        analyser = ctx.createAnalyser();
+        micSource.connect(analyser);
+        // Not connecting analyser to destination (no direct mic -> speaker)
+        micProcessingActive = true;
+        // simple loop (non-blocking)
+        const buf = new Uint8Array(analyser.frequencyBinCount);
+        const step = () => {
+          if (!micProcessingActive) return;
+          analyser.getByteFrequencyData(buf);
+          // you can inspect buf for noise detection if needed
+          requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      } catch (e) {
+        console.warn('mic access failed or denied:', e);
+        micProcessingActive = false;
+      }
+    }
+
+    function stopMicProcessing() {
+      try {
+        micProcessingActive = false;
+        if (micStream) {
+          micStream.getTracks().forEach(t => t.stop());
+          micStream = null;
+        }
+        if (micSource) { micSource.disconnect(); micSource = null; }
+        if (analyser) { analyser.disconnect(); analyser = null; }
+      } catch (e) {}
+    }
+
+    function playSyllableClientSide() {
+      if (!SELECTED_FILE) {
+        console.error('no selected_file');
+        alert('재생할 파일 정보가 없습니다.');
+        return;
+      }
+      const url = '/fetch_syllable?path=' + encodeURIComponent(SELECTED_FILE);
+      console.log('[play] url=', url, 'db=', SDT_DB);
+
+      // stop previous
+      if (currentAudio) {
+        try { currentAudio.pause(); currentAudio.currentTime = 0; } catch(e) {}
+        currentAudio = null;
+      }
+
+      currentAudio = new Audio(url);
+      currentAudio.preload = 'auto';
+
+      // optional: set volume/gain here if desired (HTMLAudioElement volume 0.0-1.0)
+      // currentAudio.volume = 1.0;
+
+      currentAudio.play().then(() => {
+        document.getElementById('playStatus').innerText = '재생중';
+        console.log('play started');
+      }).catch(err => {
+        console.error('play failed', err);
+        document.getElementById('playStatus').innerText = '재생 실패(autoplay 차단)';
+        alert('브라우저가 자동재생을 차단했습니다. 화면의 "Play" 버튼을 직접 누르거나 아무 버튼을 먼저 눌러주세요.');
+      });
+
+      currentAudio.onended = () => {
+        document.getElementById('playStatus').innerText = '재생 완료';
+        currentAudio = null;
+      };
+    }
+
+    function stopPlayback() {
+      if (currentAudio) {
+        try { currentAudio.pause(); currentAudio.currentTime = 0; } catch(e) {}
+        currentAudio = null;
+        document.getElementById('playStatus').innerText = '중지됨';
+      }
+    }
+
+    // UI helpers
+    function showOptions() {
+      document.getElementById('optionsWrap').classList.remove('hidden');
+    }
+
+    function startCountdownAndPlay(sec = 1) {
+      const el = document.getElementById('countdown');
+      el.innerText = sec;
+      const iv = setInterval(() => {
+        sec--;
+        if (sec <= 0) {
+          clearInterval(iv);
+          el.innerText = '';
+          // try to play; if blocked, user can click Play button
+          playSyllableClientSide();
+          // show options for response after small delay
+          setTimeout(showOptions, 500);
+        } else {
+          el.innerText = sec;
+        }
+      }, 1000);
+    }
+
+    // fallback: submit "No" via hidden form when needed (if you want auto-submit)
+    function submitHiddenResponse(answer) {
+      const f = document.getElementById('hiddenResponseForm');
+      document.getElementById('hiddenSelectedOption').value = answer;
+      f.submit();
+    }
+
+    // Attach events
+    window.addEventListener('load', () => {
+      // init mic processing (optional)
+      startMicProcessing().catch(()=>{});
+
+      // wire manual buttons
+      document.getElementById('manualPlayBtn').addEventListener('click', (e) => {
+        // resume AudioContext on user gesture if suspended
+        try { ensureAudioContext().resume().catch(()=>{}); } catch(e) {}
+        playSyllableClientSide();
+      });
+      document.getElementById('manualStopBtn').addEventListener('click', (e) => {
+        stopPlayback();
+      });
+
+      // start automatic sequence (countdown then play)
+      setTimeout(() => startCountdownAndPlay(1), 300);
+    });
+
+    // Clean up when leaving
+    window.addEventListener('beforeunload', () => {
+      stopPlayback();
+      stopMicProcessing();
+    });
+  </script>
+</body>
+</html>

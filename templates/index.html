@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hearing Test</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { background-color:#f8f9fa; padding:2rem; }
+        .test-container {
+            max-width:800px; margin:0 auto; background:#fff; padding:2rem;
+            border-radius:10px; box-shadow:0 0 10px rgba(0,0,0,0.1); text-align:center;
+        }
+        .title { font-size:3rem; font-weight:bold; color:#0d6efd; margin-bottom:2rem; }
+        .button-container { display:flex; justify-content:center; gap:2rem; margin-top:2rem; flex-wrap:wrap; }
+        .test-button { padding:1rem 2rem; font-size:1.5rem; font-weight:bold; }
+        .chart-container { margin-top:2rem; }
+        canvas { max-height:320px; }
+    </style>
+</head>
+<body>
+<div class="test-container">
+    <h1 class="title">Hearing Test</h1>
+
+    <div class="button-container">
+        <!-- PTA 시작: db, db_temp 모두 initial_db_first_response 로 전달 -->
+        <a href="{{ url_for('pta_routes.pta_test',
+                             index=0,
+                             db=initial_db_first_response,
+                             response_count=0,
+                             response_first=0,
+                             db_temp=initial_db_first_response,
+                             fre_result=0) }}"
+           class="btn btn-primary test-button">PTA Test</a>
+
+        <a href="{{ url_for('srt_sdt_routes.srt_test') }}" class="btn btn-secondary test-button">
+            SRT/SDT Test
+        </a>
+    </div>
+
+    <div class="chart-container">
+        <h2>최근 PTA 검사 결과</h2>
+        <canvas id="ptaResultsChart"></canvas>
+    </div>
+
+    <div class="chart-container">
+        <h2>최근 SDT 검사 결과</h2>
+        <canvas id="sdtResultsChart"></canvas>
+    </div>
+</div>
+
+<script>
+/* ================= PTA 차트 ================= */
+const ptaCtx = document.getElementById('ptaResultsChart').getContext('2d');
+const recentPtaResults = {{ recent_pta_results | tojson }};
+const frequencies = ['250','500','1000','2000','4000','8000'];
+
+// 방어: 데이터 없을 때 빈 배열 처리
+const ptaDatasets = (recentPtaResults || []).map(result => ({
+    label: result.date,
+    data: frequencies.map(freq => {
+        const v = result.results && result.results[freq];
+        return (v !== undefined && !isNaN(v)) ? v : 0;
+    }),
+    borderColor: `rgba(${Math.floor(Math.random()*255)},${Math.floor(Math.random()*255)},${Math.floor(Math.random()*255)},1)`,
+    backgroundColor: 'transparent',
+    tension: 0.2
+}));
+
+new Chart(ptaCtx, {
+    type: 'line',
+    data: { labels: frequencies, datasets: ptaDatasets },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                min: 0,
+                max: 100,
+                title: { display: true, text: 'Hearing Level (dB)' }
+            },
+            x: { title: { display: true, text: 'Frequency (Hz)' } }
+        },
+        plugins: {
+            title: { display: true, text: 'Recent PTA Test Results' },
+            legend: { display: true }
+        }
+    }
+});
+
+/* ================= SDT 차트 ================= */
+const sdtCtx = document.getElementById('sdtResultsChart').getContext('2d');
+const recentSdtResults = {{ recent_sdt_results | tojson }};
+
+// 방어: 구조 없거나 빈 경우 대비
+const safeSdt = Array.isArray(recentSdtResults) ? recentSdtResults : [];
+
+const sdtLabels = safeSdt.map(r => r.date || '');
+const sdtData1 = safeSdt.map(r => {
+    const arr = (r['1_syllable_results'] && Array.isArray(r['1_syllable_results'])) ? r['1_syllable_results'] : [];
+    return arr.reduce((sum, res) => sum + (res.correct_words || 0), 0);
+});
+const sdtData2 = safeSdt.map(r => {
+    const arr = (r['2_syllable_results'] && Array.isArray(r['2_syllable_results'])) ? r['2_syllable_results'] : [];
+    return arr.reduce((sum, res) => sum + (res.correct_words || 0), 0);
+});
+
+new Chart(sdtCtx, {
+    type: 'bar',
+    data: {
+        labels: sdtLabels,
+        datasets: [
+            {
+                label: '1음절 맞춘 갯수',
+                data: sdtData1,
+                backgroundColor: 'rgba(54,162,235,0.5)',
+                borderColor: 'rgba(54,162,235,1)',
+                borderWidth: 1
+            },
+            {
+                label: '2음절 맞춘 갯수',
+                data: sdtData2,
+                backgroundColor: 'rgba(255,99,132,0.5)',
+                borderColor: 'rgba(255,99,132,1)',
+                borderWidth: 1
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true,
+                min: 0,
+                max: 10,
+                title: { display: true, text: '맞춘 갯수' }
+            },
+            x: { title: { display: true, text: 'Test Date' } }
+        },
+        plugins: {
+            title: { display: true, text: 'Recent SDT Test Results' },
+            legend: { display: true }
+        }
+    }
+});
+</script>
+</body>
+</html>

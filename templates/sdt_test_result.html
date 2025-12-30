@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SDT Test Result</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            padding: 2rem;
+        }
+        .result-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #0d6efd;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        .summary {
+            font-size: 1.5rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        .table {
+            margin-top: 1rem;
+        }
+        .button-container {
+            text-align: center;
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="result-container">
+        <h1 class="title">SDT Test Result</h1>
+        <p class="summary">Final Threshold (dB): {{ final_threshold }}</p>
+        <p class="summary">Correct Answers: {{ correct_count }} / {{ total_tests }}</p>
+        <p class="summary">Accuracy: {{ accuracy }}%</p>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Correct Answer</th>
+                    <th>Your Answer</th>
+                    <th>Result</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for result in ordered_results %}
+                <tr>
+                    <td>{{ loop.index }}</td> <!-- loop.index를 사용하여 인덱스 처리 -->
+                    <td>{{ result['correct_answer'] }}</td>
+                    <td>{{ result['user_answer'] }}</td>
+                    <td>{% if result['correct'] %}Correct{% else %}Incorrect{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% if syllable_type == 1 %}    
+            <div class="button-container">
+                <a href="{{ url_for('srt_sdt_routes.srt_test_syllable', syllable_type=2, db=0, response_count=0, response_first=0, db_temp=0, fre_result=0,reset=1) }}" class="btn btn-success test-button">2 syllable</a>
+                <a href="{{ url_for('main_routes.index') }}" class="btn btn-primary test-button">Return to Main</a>
+    
+            </div>
+        {% elif syllable_type == 2 %}
+            <p>2음절 테스트가 완료되었습니다.</p>
+            <div class="button-container">
+                <!-- 2음절 테스트 후 index로 돌아가는 버튼 -->
+                <a href="{{ url_for('main_routes.index') }}" class="btn btn-primary test-button">Return to Main</a>
+            </div>
+        {% endif %}
+
+    </div>
+</body>
+</html>
+  

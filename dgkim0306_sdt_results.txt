@@ -1,0 +1,647 @@
+[
+    {
+        "date": "2025-04-22 18:08:15",
+        "1_syllable_results": [
+            {
+                "correct_words": 0,
+                "threshold": "N/A"
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 7,
+                "threshold": 0
+            }
+        ]
+    },
+    {
+        "date": "2025-04-23 17:09:14",
+        "1_syllable_results": [
+            {
+                "correct_words": 10,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 0,
+                "threshold": "N/A"
+            }
+        ]
+    },
+    {
+        "date": "2025-04-23 17:56:35",
+        "1_syllable_results": [
+            {
+                "correct_words": 8,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 0,
+                "threshold": "N/A"
+            }
+        ]
+    },
+    {
+        "date": "2025-04-24 11:41:18",
+        "1_syllable_results": [
+            {
+                "correct_words": 9,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 0,
+                "threshold": "N/A"
+            }
+        ]
+    },
+    {
+        "date": "2025-04-24 13:37:45",
+        "1_syllable_results": [
+            {
+                "correct_words": 9,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 0,
+                "threshold": "N/A"
+            }
+        ]
+    },
+    {
+        "date": "2025-04-24 14:11:36",
+        "1_syllable_results": [
+            {
+                "correct_words": 8,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 0,
+                "threshold": "N/A"
+            }
+        ]
+    },
+    {
+        "date": "2025-04-24 14:24:44",
+        "1_syllable_results": [
+            {
+                "correct_words": 9,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 0,
+                "threshold": "N/A"
+            }
+        ]
+    },
+    {
+        "date": "2025-04-24 14:28:02",
+        "1_syllable_results": [
+            {
+                "correct_words": 9,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 7,
+                "threshold": 5
+            }
+        ]
+    },
+    {
+        "date": "2025-04-24 14:38:45",
+        "1_syllable_results": [
+            {
+                "correct_words": 9,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 0,
+                "threshold": "N/A"
+            }
+        ]
+    },
+    {
+        "date": "2025-04-24 14:40:49",
+        "1_syllable_results": [
+            {
+                "correct_words": 9,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 8,
+                "threshold": 0
+            }
+        ]
+    },
+    {
+        "date": "2025-04-24 14:44:34",
+        "1_syllable_results": [
+            {
+                "correct_words": 9,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 13,
+                "threshold": 0
+            }
+        ]
+    },
+    {
+        "date": "2025-04-24 14:48:27",
+        "1_syllable_results": [
+            {
+                "correct_words": 0,
+                "threshold": "N/A"
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 8,
+                "threshold": 0
+            }
+        ]
+    },
+    {
+        "date": "2025-04-24 14:51:16",
+        "1_syllable_results": [
+            {
+                "correct_words": 9,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 8,
+                "threshold": 0
+            }
+        ]
+    },
+    {
+        "date": "2025-04-24 15:10:47",
+        "1_syllable_results": [
+            {
+                "correct_words": 9,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 18,
+                "threshold": 0
+            }
+        ]
+    },
+    {
+        "date": "2025-04-24 16:03:20",
+        "1_syllable_results": [
+            {
+                "correct_words": 10,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 0,
+                "threshold": "N/A"
+            }
+        ]
+    },
+    {
+        "date": "2025-04-24 16:09:46",
+        "1_syllable_results": [
+            {
+                "correct_words": 10,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 9,
+                "threshold": 0
+            }
+        ]
+    },
+    {
+        "date": "2025-04-24 16:14:08",
+        "1_syllable_results": [
+            {
+                "correct_words": 10,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 18,
+                "threshold": 0
+            }
+        ]
+    },
+    {
+        "date": "2025-04-24 16:36:23",
+        "1_syllable_results": [
+            {
+                "correct_words": 10,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 0,
+                "threshold": "N/A"
+            }
+        ]
+    },
+    {
+        "date": "2025-04-24 16:39:44",
+        "1_syllable_results": [
+            {
+                "correct_words": 10,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 9,
+                "threshold": 0
+            }
+        ]
+    },
+    {
+        "date": "2025-04-24 16:42:27",
+        "1_syllable_results": [
+            {
+                "correct_words": 10,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 18,
+                "threshold": 0
+            }
+        ]
+    },
+    {
+        "date": "2025-04-24 17:12:54",
+        "1_syllable_results": [
+            {
+                "correct_words": 9,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 0,
+                "threshold": "N/A"
+            }
+        ]
+    },
+    {
+        "date": "2025-04-24 17:15:31",
+        "1_syllable_results": [
+            {
+                "correct_words": 9,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 7,
+                "threshold": 0
+            }
+        ]
+    },
+    {
+        "date": "2025-04-24 17:18:12",
+        "1_syllable_results": [
+            {
+                "correct_words": 19,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 7,
+                "threshold": 0
+            }
+        ]
+    },
+    {
+        "date": "2025-04-24 17:37:09",
+        "1_syllable_results": [
+            {
+                "correct_words": 7,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 0,
+                "threshold": "N/A"
+            }
+        ]
+    },
+    {
+        "date": "2025-04-24 17:38:46",
+        "1_syllable_results": [
+            {
+                "correct_words": 12,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 0,
+                "threshold": "N/A"
+            }
+        ]
+    },
+    {
+        "date": "2025-04-24 17:43:13",
+        "1_syllable_results": [
+            {
+                "correct_words": 5,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 0,
+                "threshold": "N/A"
+            }
+        ]
+    },
+    {
+        "date": "2025-04-24 17:44:50",
+        "1_syllable_results": [
+            {
+                "correct_words": 5,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 4,
+                "threshold": 0
+            }
+        ]
+    },
+    {
+        "date": "2025-04-25 10:44:35",
+        "1_syllable_results": [
+            {
+                "correct_words": 0,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 0,
+                "threshold": "N/A"
+            }
+        ]
+    },
+    {
+        "date": "2025-04-25 10:50:22",
+        "1_syllable_results": [
+            {
+                "correct_words": 0,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 8,
+                "threshold": 0
+            }
+        ]
+    },
+    {
+        "date": "2025-04-25 11:03:57",
+        "1_syllable_results": [
+            {
+                "correct_words": 1,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 0,
+                "threshold": "N/A"
+            }
+        ]
+    },
+    {
+        "date": "2025-04-25 11:14:26",
+        "1_syllable_results": [
+            {
+                "correct_words": 9,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 0,
+                "threshold": "N/A"
+            }
+        ]
+    },
+    {
+        "date": "2025-04-25 11:16:25",
+        "1_syllable_results": [
+            {
+                "correct_words": 9,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 10,
+                "threshold": 0
+            }
+        ]
+    },
+    {
+        "date": "2025-04-25 11:20:58",
+        "1_syllable_results": [
+            {
+                "correct_words": 9,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 0,
+                "threshold": "N/A"
+            }
+        ]
+    },
+    {
+        "date": "2025-04-25 11:38:26",
+        "1_syllable_results": [
+            {
+                "correct_words": 10,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 0,
+                "threshold": "N/A"
+            }
+        ]
+    },
+    {
+        "date": "2025-04-25 11:40:26",
+        "1_syllable_results": [
+            {
+                "correct_words": 10,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 10,
+                "threshold": 0
+            }
+        ]
+    },
+    {
+        "date": "2025-04-25 13:34:05",
+        "1_syllable_results": [
+            {
+                "correct_words": 9,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 0,
+                "threshold": "N/A"
+            }
+        ]
+    },
+    {
+        "date": "2025-04-25 13:39:51",
+        "1_syllable_results": [
+            {
+                "correct_words": 9,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 10,
+                "threshold": 0
+            }
+        ]
+    },
+    {
+        "date": "2025-04-25 13:59:24",
+        "1_syllable_results": [
+            {
+                "correct_words": 9,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 0,
+                "threshold": "N/A"
+            }
+        ]
+    },
+    {
+        "date": "2025-04-25 14:05:27",
+        "1_syllable_results": [
+            {
+                "correct_words": 9,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 10,
+                "threshold": 0
+            }
+        ]
+    },
+    {
+        "date": "2025-04-25 14:17:41",
+        "1_syllable_results": [
+            {
+                "correct_words": 0,
+                "threshold": "N/A"
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 10,
+                "threshold": 0
+            }
+        ]
+    },
+    {
+        "date": "2025-04-28 15:37:24",
+        "1_syllable_results": [
+            {
+                "correct_words": 10,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 0,
+                "threshold": "N/A"
+            }
+        ]
+    },
+    {
+        "date": "2025-04-30 11:17:03",
+        "1_syllable_results": [
+            {
+                "correct_words": 0,
+                "threshold": "N/A"
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 9,
+                "threshold": 0
+            }
+        ]
+    },
+    {
+        "date": "2025-11-07 18:47:47",
+        "1_syllable_results": [
+            {
+                "correct_words": 8,
+                "threshold": 0
+            }
+        ],
+        "2_syllable_results": [
+            {
+                "correct_words": 0,
+                "threshold": "N/A"
+            }
+        ]
+    }
+]

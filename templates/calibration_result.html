@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>볼륨 보정</title>
+  <script src="{{ url_for('static', filename='send_log.js') }}"></script>
+  <script src="{{ url_for('static', filename='auto_calibration.js') }}" defer></script>
+  
+</head>
+<body>
+  <div id="calibbox">
+    <div id="loader">보정 중...</div>
+    <div id="calib-msg"></div>
+    <div id="frequency-correction" style="display:none;">
+      <table>
+        <thead><tr><th>주파수</th><th>측정</th><th>게인</th><th>상태</th></tr></thead>
+        <tbody id="correction-table-body"></tbody>
+      </table>
+      <div id="insufficient-warning" style="display:none;color:red;">일부 주파수 보정 부족</div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      (async function() {
+        try {
+          const result = await autoCalibrateVolume(-20, (status) => {
+            const st = document.getElementById('calib-status');
+            if (st) st.innerText = status;
+          });
+
+          const correctedFrequencies = [250, 500, 1000, 2000, 4000, 8000];
+          const correctionTableBody = document.getElementById('correction-table-body');
+          let hasInsufficientFrequencies = false;
+
+          correctedFrequencies.forEach(freq => {
+            const freqResult = result.correctionResults[freq];
+            if (!freqResult || !correctionTableBody) return;
+            const measuredValue = Number.isFinite(freqResult.measured) ? freqResult.measured.toFixed(1) : 'N/A';
+            const gainValue = Number.isFinite(freqResult.gain) ? freqResult.gain.toFixed(4) : 'N/A';
+            const status = freqResult.status || 'unknown';
+
+            let statusText, statusColor;
+            if (status === 'ok') {
+              statusText = '✓ 성공';
+              statusColor = '#28a745';
+            } else if (status === 'insufficient') {
+              statusText = '⚠ 부족';
+              statusColor = '#dc3545';
+              hasInsufficientFrequencies = true;
+            } else {
+              statusText = '? 알 수 없음';
+              statusColor = '#6c757d';
+            }
+
+            const row = document.createElement('tr');
+            row.innerHTML = `
+              <td style="border:1px solid #ddd; padding:8px;">${freq} Hz</td>
+              <td style="border:1px solid #ddd; padding:8px;">${measuredValue}</td>
+              <td style="border:1px solid #ddd; padding:8px;">${gainValue}</td>
+              <td style="border:1px solid #ddd; padding:8px; color:${statusColor}; font-weight:bold;">${statusText}</td>
+            `;
+            correctionTableBody.appendChild(row);
+          });
+
+          if (hasInsufficientFrequencies) {
+            const warn = document.getElementById('insufficient-warning');
+            if (warn) warn.style.display = 'block';
+          }
+
+          const msg = document.getElementById('calib-msg');
+          if (msg) msg.innerHTML = '볼륨 조정이 끝났습니다.';
+          const loader = document.getElementById('loader');
+          if (loader) loader.style.display = 'none';
+
+          const nextBtn = document.createElement('form');
+          nextBtn.method = 'get';
+          nextBtn.action = "{{ url_for('main_routes.measure_noise') }}";
+          nextBtn.innerHTML = `<button type="submit" style="font-size:1.2em;padding:16px 40px;margin-top:30px;">노이즈 측정 시작</button>`;
+          const box = document.getElementById('calibbox');
+          if (box) box.appendChild(nextBtn);
+
+          const freqDiv = document.getElementById('frequency-correction');
+          if (freqDiv) freqDiv.style.display = 'block';
+
+        } catch(e) {
+          const box = document.getElementById('calibbox');
+          if (box) {
+            box.innerHTML = `
+              <h2 style="text-align:center;color:red;">볼륨 조정에 실패했습니다.<br>환경을 점검해 주세요.</h2>
+              <form method="get" action="{{ url_for('main_routes.calibrate') }}">
+                <button type="submit" style="font-size:1.2em;padding:16px 40px;margin-top:30px;">다시 시도</button>
+              </form>
+            `;
+          }
+          console.error(e);
+        }
+      })();
+    });
+  </script>
+</body>
+</html>
